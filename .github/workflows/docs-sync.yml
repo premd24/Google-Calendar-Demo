@@ -1,0 +1,28 @@
+name: docs-sync
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Lift the mass-removal guard (only that)
+        type: boolean
+        default: false
+concurrency:
+  group: docs-sync-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: read
+jobs:
+  docs-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: node .github/scripts/docs-sync.mjs sync
+        env:
+          DOCS_URL: ${{ vars.DOCS_URL }}
+          GITHUB_TOKEN: ${{ github.token }}
+          DOCS_FORCE: ${{ inputs.force }}

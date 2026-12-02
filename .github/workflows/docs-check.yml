@@ -1,0 +1,16 @@
+name: docs-check
+on: pull_request
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  docs-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: node .github/scripts/docs-sync.mjs check
+        env:
+          DOCS_URL: ${{ vars.DOCS_URL }}
+          GITHUB_TOKEN: ${{ github.token }}
